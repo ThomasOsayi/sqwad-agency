@@ -56,6 +56,16 @@ export default function Site() {
   const [toast, setToast] = useState(0);
   const [open, setOpen] = useState<number | null>(0);
   const [menu, setMenu] = useState(false);
+  // FAQ answers animate to their measured height (works the same in every browser)
+  const ansRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [heights, setHeights] = useState<number[]>([]);
+  useEffect(() => {
+    const measure = () => setHeights(ansRefs.current.map((el) => el?.scrollHeight ?? 0));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ansRefs.current.forEach((el) => el && ro.observe(el));
+    return () => ro.disconnect();
+  }, []);
 
   // phone feed and toasts tick on their own
   useEffect(() => {
@@ -341,13 +351,15 @@ export default function Site() {
             <p className="sa-kicker sa-rise">FAQ</p>
             <h2 className="sa-h2 sa-rise">Common <mark>questions.</mark></h2>
           </div>
-          <div className="sa-faq-list">
+          <div className="sa-faq-list sa-rise">
             {FAQS.map((f, i) => (
-              <div key={f.q} className={`sa-qa sa-rise${open === i ? " is-open" : ""}`}>
+              <div key={f.q} className={`sa-qa${open === i ? " is-open" : ""}`}>
                 <button aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
                   <span>{f.q}</span><i aria-hidden />
                 </button>
-                <div className="sa-qa-a"><div><p>{f.a}</p></div></div>
+                <div className="sa-qa-a" style={{ height: open === i ? (heights[i] ?? "auto") : 0 }}>
+                  <div ref={(el) => { ansRefs.current[i] = el; }}><p>{f.a}</p></div>
+                </div>
               </div>
             ))}
           </div>
