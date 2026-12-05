@@ -3,7 +3,7 @@
 //  - hero: the promise in huge type next to a live phone feed of creator videos, with order toasts
 //  - jar: TheHoopGang's $60K+ as sixty $1K coins raining into a jar (lib/patterns/coin-drop)
 //  - offer: the two plans printed as till receipts
-//  - system: the seven steps on a pinned sideways track (stacked on phones)
+//  - system: the seven steps as sticky cards that stack and recede, with a step counter
 //  - case: Jan to May timeline drawn on scroll
 //  - fit, FAQ, and a closing call with a spinning sticker
 import { useEffect, useRef, useState } from "react";
@@ -95,33 +95,38 @@ export default function Site() {
     R.addEventListener("click", onAnchor);
     kills.push(() => R.removeEventListener("click", onAnchor));
 
-    // scroll-linked bits: nav state, sideways system track, case timeline
+    // scroll-linked bits: nav state, stacking system cards, case timeline, mobile call bar
     const nav = R.querySelector(".sa-nav") as HTMLElement;
-    const sys = R.querySelector(".sa-sys") as HTMLElement;
-    const track = R.querySelector(".sa-track") as HTMLElement;
-    const bar = R.querySelector(".sa-sys-bar i") as HTMLElement;
+    const steps = [...R.querySelectorAll<HTMLElement>(".sa-step")];
+    const counter = R.querySelector(".sa-sys-count b") as HTMLElement;
     const tl = R.querySelector(".sa-tl") as HTMLElement;
-    const wide = matchMedia("(min-width: 900px)");
-    function sizeSys() {
-      if (!wide.matches || RM) { sys.style.height = ""; track.style.transform = ""; return; }
-      sys.style.height = `${track.scrollWidth - innerWidth + innerHeight}px`;
-    }
+    const hero = R.querySelector(".sa-hero") as HTMLElement;
+    const book = R.querySelector("#book") as HTMLElement;
+    let lastActive = -1;
     function tick() {
       nav.classList.toggle("is-scrolled", scrollY > 30);
-      if (wide.matches && !RM) {
-        const r = sys.getBoundingClientRect(), total = sys.offsetHeight - innerHeight;
-        const p = Math.max(0, Math.min(1, -r.top / Math.max(1, total)));
-        track.style.transform = `translate3d(${-p * (track.scrollWidth - innerWidth)}px,0,0)`;
-        bar.style.transform = `scaleX(${p})`;
-      }
+      // each card recedes as the next slides over it; the counter follows the card on top
+      let active = 0;
+      steps.forEach((st, i) => {
+        const r = st.getBoundingClientRect();
+        if (r.top < innerHeight * 0.55) active = i;
+        const next = steps[i + 1];
+        if (!next) return;
+        const nr = next.getBoundingClientRect();
+        const k = Math.max(0, Math.min(1, 1 - (nr.top - r.top) / Math.max(1, r.height)));
+        st.style.setProperty("--k", k.toFixed(3));
+      });
+      if (active !== lastActive && counter) { counter.textContent = String(active + 1).padStart(2, "0"); lastActive = active; }
       const tr = tl.getBoundingClientRect();
       const tp = Math.max(0, Math.min(1, (innerHeight * 0.85 - tr.top) / (tr.height + innerHeight * 0.3)));
       tl.style.setProperty("--p", tp.toFixed(3));
+      const showBar = hero.getBoundingClientRect().bottom < 0 && book.getBoundingClientRect().top > innerHeight;
+      R.classList.toggle("show-bar", showBar);
     }
-    sizeSys(); tick();
-    const onR = () => { sizeSys(); tick(); };
-    addEventListener("resize", onR); wide.addEventListener("change", onR);
-    kills.push(() => { removeEventListener("resize", onR); wide.removeEventListener("change", onR); });
+    tick();
+    const onR = () => tick();
+    addEventListener("resize", onR);
+    kills.push(() => removeEventListener("resize", onR));
 
     // rise-ins
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
@@ -270,28 +275,28 @@ export default function Site() {
 
         {/* ---------------- system ---------------- */}
         <section id="system" className="sa-sys">
-          <div className="sa-sys-pin">
-            <div className="sa-sys-head">
-              <p className="sa-kicker">The system</p>
-              <h2 className="sa-h2">How we launch and scale <mark>your TikTok Shop.</mark></h2>
-              <div className="sa-sys-bar"><i /></div>
-            </div>
-            <div className="sa-track">
-              <div className="sa-step sa-step-intro">
-                <p>A seven-step playbook that took a creator-led brand from zero to five figures in 22 days. We run it for you, start to finish.</p>
-                <span>Scroll →</span>
-              </div>
-              {STEPS.map((s, i) => (
-                <article key={s.title} className="sa-step">
-                  <span className="sa-step-n">0{i}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
+          <div className="sa-sys-head">
+            <p className="sa-kicker sa-rise">The system</p>
+            <h2 className="sa-h2 sa-rise">How we launch and scale <mark>your TikTok Shop.</mark></h2>
+            <p className="sa-sub sa-rise">A seven-step playbook that took a creator-led brand from zero to five figures in 22 days. We run it for you, start to finish.</p>
+            <p className="sa-sys-count" aria-hidden><b>01</b><span>/ 07</span></p>
+          </div>
+          <div className="sa-steps">
+            {STEPS.map((st, i) => (
+              <article key={st.title} className="sa-step" style={{ ["--i" as string]: i }}>
+                <div className="sa-step-in">
+                  <div className="sa-step-top">
+                    <span className="sa-step-n">0{i}</span>
+                    <span className="sa-step-tag">Step {i + 1} of 7</span>
+                  </div>
+                  <h3>{st.title}</h3>
+                  <p>{st.text}</p>
                   <dl>
-                    {s.stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+                    {st.stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
                   </dl>
-                </article>
-              ))}
-            </div>
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -366,6 +371,10 @@ export default function Site() {
           </div>
         </section>
       </main>
+
+      <a href={AGENCY_CALL_URL} target="_blank" rel="noopener noreferrer" className="sa-bar">
+        <span><b>Free strategy call</b><i>30 min · zero pressure</i></span><em>Book →</em>
+      </a>
 
       <footer className="sa-foot">
         <div className="sa-foot-big" aria-hidden>SQWAD</div>
