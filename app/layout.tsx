@@ -1,19 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Archivo_Black, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-grotesk",
-  display: "swap",
-  weight: ["500", "600", "700"],
-});
+const display = Archivo_Black({ subsets: ["latin"], weight: "400", variable: "--font-display", display: "swap" });
+const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sqwadagency.com"),
@@ -23,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | SQWAD Agency",
   },
   description:
-    "Done-for-you TikTok Shop agency. We build, recruit, and scale your full creator program end to end. 10% of revenue. No setup fee. No retainer.",
+    "Done-for-you TikTok Shop agency. We build, recruit and scale your creator program end to end. $500/mo + 10% or $1,000 flat. No setup fee.",
   keywords: [
     "TikTok Shop agency",
     "TikTok Shop affiliate program",
@@ -43,13 +34,13 @@ export const metadata: Metadata = {
     title:
       "SQWAD Agency | Pay Nothing Until Your TikTok Shop Is Making Money",
     description:
-      "Done-for-you TikTok Shop agency. We launch, recruit, manage, and scale your creator program. 10% of revenue. No setup fee. No retainer.",
+      "Done-for-you TikTok Shop agency. We launch, recruit, manage and scale your creator program. $500/mo + 10% or $1,000 flat. No setup fee.",
     images: [
       {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "SQWAD Agency — TikTok Shop done for you",
+        alt: "SQWAD Agency: TikTok Shop done for you",
       },
     ],
   },
@@ -58,7 +49,7 @@ export const metadata: Metadata = {
     title:
       "SQWAD Agency | Pay Nothing Until Your TikTok Shop Is Making Money",
     description:
-      "Done-for-you TikTok Shop agency. 10% of revenue. No setup fee. No retainer.",
+      "Done-for-you TikTok Shop agency. $500/mo + 10% or $1,000 flat. No setup fee.",
     images: ["/og.png"],
   },
   robots: {
@@ -74,7 +65,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07070c",
+  themeColor: "#f1eee6",
   width: "device-width",
   initialScale: 1,
 };
@@ -87,7 +78,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable}`}
+      className={`${display.variable} ${body.variable} ${mono.variable}`}
     >
       <body>{children}</body>
     </html>
